@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track visited states, international destinations, travel goals, and passport achievements.">
+    <title>My Travel Passport | Alisa Shaw</title>
+    <style>
+        :root {
+            --sage: #C8D5B9;
+            --forest: #24483B;
+            --forest-dark: #19372E;
+            --muted-blue: #587B84;
+            --cream: #F7F4EA;
+            --sand: #E8D8BD;
+            --ink: #25342F;
+            --muted-ink: #5D6A63;
+            --white: #FFFFFF;
+            --line: #DCE3D7;
+            --heading-font: Georgia, "Times New Roman", serif;
+            --body-font: "Trebuchet MS", Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 1.5rem;
+        }
+
+        body {
+            margin: 0;
+            background: var(--sage);
+            color: var(--ink);
+            font-family: var(--body-font);
+            line-height: 1.6;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        button,
+        select {
+            cursor: pointer;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 3px solid #A87437;
+            outline-offset: 3px;
+        }
+
+        .page-wrap {
+            width: min(1160px, calc(100% - 2rem));
+            margin: 0 auto;
+        }
+
+        .passport-header {
+            position: relative;
+            margin: 1.5rem auto 1.25rem;
+            padding: clamp(1.5rem, 5vw, 3.25rem);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 1.2rem;
+            color: var(--white);
+            background:
+                radial-gradient(circle at 90% 5%, rgba(200, 213, 185, 0.18), transparent 34%),
+                linear-gradient(125deg, var(--forest-dark), var(--forest));
+            box-shadow: 0 15px 38px rgba(25, 55, 46, 0.18);
+        }
+
+        .header-row {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+
+        .header-copy {
+            max-width: 720px;
+        }
+
+        .eyebrow {
+            margin: 0 0 0.45rem;
+            color: #D8E3CD;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: var(--heading-font);
+            line-height: 1.2;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2.4rem, 6vw, 4.4rem);
+            letter-spacing: -0.04em;
+        }
+
+        .header-copy > p:last-child {
+            max-width: 650px;
+            margin: 0.8rem 0 0;
+            color: #E7EEE8;
+        }
+
+        .header-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 0.55rem;
+        }
+
+        .header-links a {
+            display: inline-block;
+            padding: 0.48rem 0.78rem;
+            border: 1px solid rgba(255, 255, 255, 0.48);
+            border-radius: 999px;
+            color: var(--white);
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .header-links a:hover {
+            color: var(--forest-dark);
+            background: var(--cream);
+        }
+
+        .passport-stamp {
+            position: absolute;
+            right: 2rem;
+            bottom: 1.3rem;
+            display: grid;
+            width: 78px;
+            height: 78px;
+            place-items: center;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            color: rgba(255, 255, 255, 0.3);
+            font-family: var(--heading-font);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            transform: rotate(-12deg);
+        }
+
+        .save-message {
+            min-height: 1.6rem;
+            margin: 0.25rem 0 1rem;
+            color: var(--forest-dark);
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .dashboard {
+            display: grid;
+            gap: 1.25rem;
+        }
+
+        .panel {
+            padding: clamp(1.1rem, 3vw, 1.8rem);
+            border: 1px solid rgba(36, 72, 59, 0.1);
+            border-radius: 1rem;
+            background: var(--cream);
+            box-shadow: 0 9px 28px rgba(25, 55, 46, 0.08);
+            scroll-margin-top: 1.5rem;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .panel-heading h2 {
+            margin: 0;
+            color: var(--forest-dark);
+            font-size: clamp(1.6rem, 3vw, 2.15rem);
+        }
+
+        .panel-heading p {
+            margin: 0.35rem 0 0;
+            color: var(--muted-ink);
+            font-size: 0.92rem;
+        }
+
+        .small-label {
+            color: var(--muted-blue);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .state-summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.8rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .summary-card {
+            padding: 0.85rem 1rem;
+            border: 1px solid var(--line);
+            border-radius: 0.75rem;
+            background: var(--white);
+        }
+
+        .summary-value {
+            display: block;
+            color: var(--forest);
+            font-family: var(--heading-font);
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1.15;
+        }
+
+        .summary-label {
+            color: var(--muted-ink);
+            font-size: 0.79rem;
+            font-weight: 700;
+        }
+
+        .progress-track {
+            height: 13px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: #E4EAE0;
+        }
+
+        .progress-fill {
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--forest), #78957A);
+            transition: width 350ms ease;
+        }
+
+        .progress-caption {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 0.4rem 0 1rem;
+            color: var(--muted-ink);
+            font-size: 0.82rem;
+        }
+
+        .states-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .state-button {
+            display: flex;
+            min-height: 42px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.35rem;
+            padding: 0.48rem 0.65rem;
+            border: 1px solid #CAD7CC;
+            border-radius: 0.55rem;
+            color: var(--forest-dark);
+            background: var(--white);
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-align: left;
+            transition: transform 140ms ease, background-color 140ms ease, color 140ms ease;
+        }
+
+        .state-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .state-button.is-visited {
+            border-color: var(--forest);
+            color: var(--white);
+            background: var(--forest);
+        }
+
+        .state-indicator {
+            flex: 0 0 auto;
+            font-size: 0.78rem;
+        }
+
+        .destination-counts {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.7rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .count-chip {
+            padding: 0.72rem 0.85rem;
+            border-radius: 0.65rem;
+            color: var(--forest-dark);
+            background: #EAF0E6;
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+
+        .count-chip strong {
+            display: block;
+            color: var(--forest);
+            font-family: var(--heading-font);
+            font-size: 1.35rem;
+        }
+
+        .count-chip.upcoming {
+            background: #E8EFF1;
+        }
+
+        .count-chip.dream {
+            background: #F0E7D7;
+        }
+
+        .destination-form {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(180px, 0.45fr) auto;
+            align-items: end;
+            gap: 0.7rem;
+            margin-bottom: 1.35rem;
+            padding: 1rem;
+            border: 1px dashed #C5D3C7;
+            border-radius: 0.8rem;
+            background: rgba(255, 255, 255, 0.55);
+        }
+
+        .form-field label {
+            display: block;
+            margin-bottom: 0.25rem;
+            color: var(--forest-dark);
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .form-field input,
+        .form-field select,
+        .destination-status {
+            width: 100%;
+            min-height: 42px;
+            padding: 0.5rem 0.65rem;
+            border: 1px solid #C7D3C8;
+            border-radius: 0.5rem;
+            color: var(--ink);
+            background: var(--white);
+        }
+
+        .primary-button,
+        .quiet-button,
+        .danger-button,
+        .remove-button {
+            min-height: 42px;
+            padding: 0.55rem 0.9rem;
+            border: 1px solid transparent;
+            border-radius: 0.55rem;
+            font-size: 0.86rem;
+            font-weight: 800;
+            transition: transform 140ms ease, background-color 140ms ease;
+        }
+
+        .primary-button {
+            color: var(--white);
+            background: var(--forest);
+        }
+
+        .primary-button:hover {
+            background: var(--forest-dark);
+            transform: translateY(-1px);
+        }
+
+        .quiet-button {
+            border-color: #BBCABD;
+            color: var(--forest-dark);
+            background: var(--cream);
+        }
+
+        .quiet-button:hover {
+            background: #E8EEE4;
+        }
+
+        .destination-groups {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-items: start;
+            gap: 0.8rem;
+        }
+
+        .destination-group {
+            min-height: 150px;
+            padding: 0.85rem;
+            border: 1px solid var(--line);
+            border-radius: 0.75rem;
+            background: rgba(255, 255, 255, 0.55);
+        }
+
+        .destination-group h3 {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+            margin: 0 0 0.7rem;
+            color: var(--forest-dark);
+            font-size: 1.05rem;
+        }
+
+        .group-count {
+            display: inline-grid;
+            min-width: 1.55rem;
+            height: 1.55rem;
+            place-items: center;
+            border-radius: 50%;
+            color: var(--forest);
+            background: #E4ECE4;
+            font-family: var(--body-font);
+            font-size: 0.75rem;
+        }
+
+        .destination-list {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .destination-item {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 120px auto;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.55rem;
+            border: 1px solid #E1E7DE;
+            border-radius: 0.55rem;
+            background: var(--white);
+        }
+
+        .destination-name {
+            color: var(--forest-dark);
+            font-size: 0.84rem;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .destination-status {
+            min-height: 36px;
+            padding: 0.3rem;
+            font-size: 0.75rem;
+        }
+
+        .remove-button {
+            min-width: 36px;
+            min-height: 36px;
+            padding: 0.3rem 0.5rem;
+            color: #7D3B35;
+            background: #F8E9E5;
+        }
+
+        .remove-button:hover {
+            background: #F1D5CD;
+        }
+
+        .empty-message {
+            margin: 0;
+            color: var(--muted-ink);
+            font-size: 0.82rem;
+            font-style: italic;
+        }
+
+        .surprise-panel {
+            display: grid;
+            grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+            align-items: center;
+            gap: 1.25rem;
+            color: var(--white);
+            background: linear-gradient(125deg, #355D61, var(--muted-blue));
+        }
+
+        .surprise-panel .panel-heading h2,
+        .surprise-panel .panel-heading p {
+            color: var(--white);
+        }
+
+        .surprise-panel .eyebrow {
+            color: #E0E9D9;
+        }
+
+        .surprise-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 0.65rem;
+        }
+
+        .surprise-controls label {
+            display: block;
+            width: 100%;
+            margin-bottom: -0.4rem;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .surprise-controls select {
+            min-height: 44px;
+            flex: 1 1 200px;
+            padding: 0.55rem 0.7rem;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 0.55rem;
+            color: var(--ink);
+            background: var(--cream);
+        }
+
+        .surprise-controls .primary-button {
+            border: 1px solid var(--sand);
+            color: var(--forest-dark);
+            background: var(--sand);
+        }
+
+        .surprise-controls .primary-button:hover {
+            background: var(--white);
+        }
+
+        .surprise-result {
+            grid-column: 1 / -1;
+            min-height: 76px;
+            padding: 1rem 1.1rem;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 0.75rem;
+            background: rgba(25, 55, 46, 0.2);
+        }
+
+        .surprise-result strong {
+            display: block;
+            font-family: var(--heading-font);
+            font-size: 1.35rem;
+        }
+
+        .surprise-result p {
+            margin: 0.1rem 0 0;
+            color: #E9F0EA;
+            font-size: 0.86rem;
+        }
+
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .achievement-card {
+            position: relative;
+            min-height: 150px;
+            padding: 1rem;
+            border: 1px solid #D9DFD5;
+            border-radius: 0.75rem;
+            background: #E9ECE5;
+            transition: transform 180ms ease, box-shadow 180ms ease;
+        }
+
+        .achievement-card.is-unlocked {
+            border-color: #C3D0C2;
+            background: linear-gradient(145deg, #F5F5E9, #E5EDDF);
+            box-shadow: 0 7px 18px rgba(36, 72, 59, 0.08);
+        }
+
+        .achievement-card.is-unlocked:hover {
+            transform: translateY(-3px);
+        }
+
+        .achievement-icon {
+            display: grid;
+            width: 2.35rem;
+            height: 2.35rem;
+            margin-bottom: 0.65rem;
+            place-items: center;
+            border-radius: 50%;
+            color: #737C72;
+            background: #D8DED5;
+            font-size: 1.05rem;
+        }
+
+        .is-unlocked .achievement-icon {
+            color: var(--white);
+            background: var(--forest);
+        }
+
+        .achievement-card h3 {
+            margin: 0 0 0.2rem;
+            color: var(--forest-dark);
+            font-size: 1rem;
+        }
+
+        .achievement-card p {
+            margin: 0;
+            color: var(--muted-ink);
+            font-size: 0.78rem;
+        }
+
+        .achievement-status {
+            display: inline-block;
+            margin-top: 0.45rem;
+            color: var(--muted-blue);
+            font-size: 0.69rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .is-unlocked .achievement-status {
+            color: var(--forest);
+        }
+
+        .reset-panel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            border-color: rgba(168, 116, 55, 0.22);
+            background: #F3EBDD;
+        }
+
+        .reset-panel h2 {
+            margin: 0;
+            color: var(--forest-dark);
+            font-family: var(--heading-font);
+            font-size: 1.35rem;
+        }
+
+        .reset-panel p {
+            margin: 0.25rem 0 0;
+            color: var(--muted-ink);
+            font-size: 0.82rem;
+        }
+
+        .reset-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+        }
+
+        .danger-button {
+            border-color: #A45B4D;
+            color: #77382F;
+            background: transparent;
+        }
+
+        .danger-button:hover {
+            color: var(--white);
+            background: #8C463B;
+        }
+
+        .page-footer {
+            padding: 1.5rem 0 2rem;
+            color: var(--forest-dark);
+            font-size: 0.82rem;
+            text-align: center;
+        }
+
+        .page-footer a {
+            font-weight: 800;
+        }
+
+        @media (max-width: 760px) {
+            .header-row {
+                flex-direction: column;
+            }
+
+            .header-links {
+                justify-content: flex-start;
+            }
+
+            .destination-groups {
+                grid-template-columns: 1fr;
+            }
+
+            .surprise-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .reset-panel {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .page-wrap {
+                width: min(100% - 1rem, 1160px);
+            }
+
+            .passport-header {
+                margin-top: 0.5rem;
+                padding: 1.3rem;
+            }
+
+            .passport-stamp {
+                right: 1rem;
+                bottom: 1rem;
+                width: 58px;
+                height: 58px;
+                font-size: 0.62rem;
+            }
+
+            .header-copy {
+                padding-right: 1.3rem;
+            }
+
+            .header-links a {
+                font-size: 0.75rem;
+            }
+
+            .state-summary {
+                gap: 0.45rem;
+            }
+
+            .summary-card {
+                padding: 0.65rem 0.5rem;
+            }
+
+            .summary-value {
+                font-size: 1.45rem;
+            }
+
+            .summary-label {
+                font-size: 0.69rem;
+            }
+
+            .states-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .destination-counts {
+                gap: 0.4rem;
+            }
+
+            .count-chip {
+                padding: 0.55rem 0.45rem;
+                font-size: 0.72rem;
+            }
+
+            .destination-form {
+                grid-template-columns: 1fr;
+            }
+
+            .destination-item {
+                grid-template-columns: minmax(0, 1fr) 105px 36px;
+                gap: 0.3rem;
+            }
+
+            .achievement-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .achievement-card {
+                min-height: 145px;
+                padding: 0.8rem;
+            }
+
+            .reset-actions {
+                width: 100%;
+            }
+
+            .reset-actions button {
+                flex: 1 1 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrap">
+        <header class="passport-header" id="top">
+            <div class="header-row">
+                <div class="header-copy">
+                    <p class="eyebrow">Alisa's digital travel journal</p>
+                    <h1>My Travel Passport</h1>
+                    <p>Keep your journeys, goals, and next adventures together in one place. Your progress is saved in this browser.</p>
+                </div>
+                <nav class="header-links" aria-label="Site navigation">
+                    <a href="fromscratch.html">Travel Journal</a>
+                    <a href="index.html">Professional Website</a>
+                </nav>
+            </div>
+            <div class="passport-stamp" aria-hidden="true">PASSPORT</div>
+        </header>
+
+        <p class="save-message" id="save-message" role="status" aria-live="polite"></p>
+
+        <main class="dashboard">
+            <section class="panel" id="state-tracker" aria-labelledby="states-heading">
+                <div class="panel-heading">
+                    <div>
+                        <span class="small-label">United States</span>
+                        <h2 id="states-heading">My 50-State Challenge</h2>
+                        <p>Select any state to mark it visited or unvisited.</p>
+                    </div>
+                </div>
+
+                <div class="state-summary" aria-live="polite">
+                    <div class="summary-card">
+                        <span class="summary-value" id="visited-count">0</span>
+                        <span class="summary-label">States visited</span>
+                    </div>
+                    <div class="summary-card">
+                        <span class="summary-value" id="remaining-count">50</span>
+                        <span class="summary-label">States remaining</span>
+                    </div>
+                    <div class="summary-card">
+                        <span class="summary-value" id="percentage-count">0%</span>
+                        <span class="summary-label">Goal complete</span>
+                    </div>
+                </div>
+
+                <div class="progress-track" role="progressbar" id="state-progress" aria-label="States visited" aria-valuenow="0" aria-valuemin="0" aria-valuemax="50">
+                    <div class="progress-fill" id="state-progress-fill"></div>
+                </div>
+                <div class="progress-caption">
+                    <span>Every state is another story.</span>
+                    <span id="progress-count-label">0 / 50</span>
+                </div>
+                <div class="states-grid" id="states-grid" aria-label="Interactive list of all 50 states"></div>
+            </section>
+
+            <section class="panel" id="international-tracker" aria-labelledby="destinations-heading">
+                <div class="panel-heading">
+                    <div>
+                        <span class="small-label">Beyond the map</span>
+                        <h2 id="destinations-heading">International Journeys</h2>
+                        <p>Add destinations, update their status, or remove them from your passport.</p>
+                    </div>
+                </div>
+
+                <div class="destination-counts" aria-live="polite">
+                    <div class="count-chip"><strong id="visited-destination-count">0</strong>Visited</div>
+                    <div class="count-chip upcoming"><strong id="upcoming-destination-count">0</strong>Upcoming</div>
+                    <div class="count-chip dream"><strong id="dream-destination-count">0</strong>Dream destinations</div>
+                </div>
+
+                <form class="destination-form" id="destination-form">
+                    <div class="form-field">
+                        <label for="destination-name">Destination</label>
+                        <input id="destination-name" name="destination" type="text" maxlength="80" placeholder="Add a country or territory" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="destination-status">Status</label>
+                        <select id="destination-status" name="status">
+                            <option value="visited">Visited</option>
+                            <option value="upcoming">Upcoming</option>
+                            <option value="dream">Dream Destination</option>
+                        </select>
+                    </div>
+                    <button class="primary-button" type="submit">Add destination</button>
+                </form>
+
+                <div class="destination-groups" id="destination-groups">
+                    <section class="destination-group" data-status-group="visited" aria-labelledby="visited-group-heading">
+                        <h3 id="visited-group-heading">Visited <span class="group-count" id="visited-group-count">0</span></h3>
+                        <div class="destination-list" id="visited-destinations"></div>
+                    </section>
+                    <section class="destination-group" data-status-group="upcoming" aria-labelledby="upcoming-group-heading">
+                        <h3 id="upcoming-group-heading">Upcoming <span class="group-count" id="upcoming-group-count">0</span></h3>
+                        <div class="destination-list" id="upcoming-destinations"></div>
+                    </section>
+                    <section class="destination-group" data-status-group="dream" aria-labelledby="dream-group-heading">
+                        <h3 id="dream-group-heading">Dream Destinations <span class="group-count" id="dream-group-count">0</span></h3>
+                        <div class="destination-list" id="dream-destinations"></div>
+                    </section>
+                </div>
+            </section>
+
+            <section class="panel surprise-panel" id="surprise" aria-labelledby="surprise-heading">
+                <div>
+                    <p class="eyebrow">Let the map decide</p>
+                    <div class="panel-heading">
+                        <div>
+                            <h2 id="surprise-heading">Surprise My Next Adventure</h2>
+                            <p>Get a little nudge toward somewhere new.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="surprise-controls">
+                    <label for="surprise-category">Choose your adventure pool</label>
+                    <select id="surprise-category">
+                        <option value="state">An unvisited US state</option>
+                        <option value="dream">An international dream destination</option>
+                        <option value="either">Either category</option>
+                    </select>
+                    <button class="primary-button" type="button" id="surprise-button">Surprise me</button>
+                </div>
+                <div class="surprise-result" id="surprise-result" role="status" aria-live="polite">
+                    <strong>Your next adventure is waiting.</strong>
+                    <p>Choose a category and let chance pick a destination.</p>
+                </div>
+            </section>
+
+            <section class="panel" id="achievements" aria-labelledby="achievements-heading">
+                <div class="panel-heading">
+                    <div>
+                        <span class="small-label">Little milestones, big memories</span>
+                        <h2 id="achievements-heading">Travel Achievements</h2>
+                        <p>Badges unlock automatically as your travel history grows.</p>
+                    </div>
+                </div>
+                <div class="achievement-grid" id="achievement-grid"></div>
+            </section>
+
+            <section class="panel reset-panel" aria-labelledby="reset-heading">
+                <div>
+                    <h2 id="reset-heading">Your passport, your progress</h2>
+                    <p>Restore Alisa's original trips or clear everything to start your own tracker.</p>
+                </div>
+                <div class="reset-actions">
+                    <button class="quiet-button" type="button" id="restore-button">Restore Alisa's progress</button>
+                    <button class="danger-button" type="button" id="fresh-button">Start a fresh tracker</button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="page-footer">
+            <a href="fromscratch.html">Back to The World Is Waiting</a>
+            <span aria-hidden="true"> · </span>
+            <a href="index.html">Professional Website</a>
+            <span> · Progress stays in this browser.</span>
+        </footer>
+    </div>
+
+    <script>
+        // Keep the travel data here so it is easy to edit for a future trip.
+        const STATES = [
+            "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut",
+            "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa",
+            "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan",
+            "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada",
+            "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina",
+            "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island",
+            "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia",
+            "Washington", "West Virginia", "Wisconsin", "Wyoming"
+        ];
+
+        const ORIGINAL_VISITED_STATES = [
+            "Washington", "Oregon", "Idaho", "Utah", "Wyoming", "Nebraska", "Missouri",
+            "Illinois", "Kentucky", "West Virginia", "Virginia", "North Carolina", "Texas",
+            "California", "Georgia", "Florida", "Colorado", "Kansas", "South Carolina",
+            "Tennessee", "Mississippi", "Alabama", "Louisiana", "New Mexico", "Arizona",
+            "Montana", "Indiana", "Iowa"
+        ];
+
+        const ORIGINAL_DESTINATIONS = [
+            { name: "United States", status: "visited" },
+            { name: "Mexico", status: "visited" },
+            { name: "Canada", status: "visited" },
+            { name: "Jamaica", status: "visited" },
+            { name: "Cayman Islands", status: "visited" },
+            { name: "Indonesia", status: "upcoming" },
+            { name: "Singapore", status: "upcoming" },
+            { name: "Cambodia", status: "upcoming" },
+            { name: "Vietnam", status: "upcoming" },
+            { name: "Taiwan", status: "upcoming" },
+            { name: "Japan", status: "upcoming" },
+            { name: "Switzerland", status: "dream" },
+            { name: "Liechtenstein", status: "dream" },
+            { name: "Greece", status: "dream" },
+            { name: "Netherlands", status: "dream" },
+            { name: "Wales", status: "dream" },
+            { name: "England", status: "dream" },
+            { name: "Philippines", status: "dream" },
+            { name: "Guam", status: "dream" }
+        ];
+
+        const STORAGE_KEY = "myTravelPassport.v1";
+        const VALID_STATUSES = ["visited", "upcoming", "dream"];
+        const STATUS_LABELS = {
+            visited: "Visited",
+            upcoming: "Upcoming",
+            dream: "Dream Destination"
+        };
+        const ACHIEVEMENTS = [
+            { title: "First Adventure", detail: "Visit 1 state", icon: "1", unlocked: count => count >= 1 },
+            { title: "Explorer", detail: "Visit 10 states", icon: "10", unlocked: count => count >= 10 },
+            { title: "Halfway There", detail: "Visit 25 states", icon: "25", unlocked: count => count >= 25 },
+            { title: "Road Trip Pro", detail: "Visit 40 states", icon: "40", unlocked: count => count >= 40 },
+            { title: "Fifty-State Champion", detail: "Visit all 50 states", icon: "50", unlocked: count => count >= 50 },
+            {
+                title: "Global Explorer",
+                detail: "Visit 5 countries or territories, including the US",
+                icon: "G",
+                unlocked: (count, globalCount) => globalCount >= 5
+            }
+        ];
+
+        const stateGrid = document.getElementById("states-grid");
+        const destinationGroups = document.getElementById("destination-groups");
+        const destinationForm = document.getElementById("destination-form");
+        const destinationInput = document.getElementById("destination-name");
+        const saveMessage = document.getElementById("save-message");
+        let progress;
+        let storageNotice = "";
+
+        function originalProgress() {
+            return {
+                visitedStates: [...ORIGINAL_VISITED_STATES],
+                destinations: ORIGINAL_DESTINATIONS.map(destination => ({ ...destination }))
+            };
+        }
+
+        function cleanProgress(value) {
+            const stateNames = new Set(STATES);
+            const visitedStates = Array.isArray(value.visitedStates)
+                ? [...new Set(value.visitedStates.filter(name => stateNames.has(name)))]
+                : [];
+            const destinations = [];
+            const destinationNames = new Set();
+
+            if (Array.isArray(value.destinations)) {
+                value.destinations.forEach(destination => {
+                    if (!destination || typeof destination.name !== "string" ||
+                        !VALID_STATUSES.includes(destination.status)) {
+                        return;
+                    }
+
+                    const name = destination.name.trim().slice(0, 80);
+                    const key = name.toLocaleLowerCase();
+                    if (name && !destinationNames.has(key)) {
+                        destinationNames.add(key);
+                        destinations.push({ name, status: destination.status });
+                    }
+                });
+            }
+
+            return { visitedStates, destinations };
+        }
+
+        function loadProgress() {
+            let saved;
+            try {
+                saved = window.localStorage.getItem(STORAGE_KEY);
+            } catch (error) {
+                console.error("Could not read the travel passport from browser storage.", error);
+                storageNotice = "Browser storage is unavailable. Your changes will not persist after closing this page.";
+                return originalProgress();
+            }
+
+            if (saved === null) {
+                return originalProgress();
+            }
+
+            try {
+                const parsed = JSON.parse(saved);
+                if (!parsed || typeof parsed !== "object") {
+                    throw new Error("Saved progress has an unexpected format.");
+                }
+                return cleanProgress(parsed);
+            } catch (error) {
+                console.error("Could not parse saved travel passport progress.", error);
+                storageNotice = "Saved progress could not be read. The original tracker is shown; a change will replace the damaged save.";
+                return originalProgress();
+            }
+        }
+
+        function saveProgress(actionMessage = "") {
+            try {
+                window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+                storageNotice = "Progress saved in this browser.";
+            } catch (error) {
+                console.error("Could not save travel passport progress.", error);
+                storageNotice = "Progress is updated on this page, but browser storage could not save it.";
+            }
+            saveMessage.textContent = actionMessage
+                ? `${actionMessage} ${storageNotice}`
+                : storageNotice;
+        }
+
+        function announce(message) {
+            saveMessage.textContent = message;
+        }
+
+        function createStateButtons() {
+            const fragment = document.createDocumentFragment();
+            STATES.forEach(stateName => {
+                const visited = progress.visitedStates.includes(stateName);
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = `state-button${visited ? " is-visited" : ""}`;
+                button.dataset.state = stateName;
+                button.setAttribute("aria-pressed", String(visited));
+
+                const name = document.createElement("span");
+                name.textContent = stateName;
+                const indicator = document.createElement("span");
+                indicator.className = "state-indicator";
+                indicator.setAttribute("aria-hidden", "true");
+                indicator.textContent = visited ? "✓" : "+";
+
+                button.append(name, indicator);
+                fragment.append(button);
+            });
+            stateGrid.replaceChildren(fragment);
+        }
+
+        function renderStateSummary() {
+            const visited = progress.visitedStates.length;
+            const remaining = STATES.length - visited;
+            const percentage = Math.round((visited / STATES.length) * 100);
+
+            document.getElementById("visited-count").textContent = visited;
+            document.getElementById("remaining-count").textContent = remaining;
+            document.getElementById("percentage-count").textContent = `${percentage}%`;
+            document.getElementById("progress-count-label").textContent = `${visited} / ${STATES.length}`;
+            document.getElementById("state-progress").setAttribute("aria-valuenow", visited);
+            document.getElementById("state-progress-fill").style.width = `${percentage}%`;
+        }
+
+        function renderDestinationCounts() {
+            const counts = { visited: 0, upcoming: 0, dream: 0 };
+            progress.destinations.forEach(destination => {
+                counts[destination.status] += 1;
+            });
+
+            document.getElementById("visited-destination-count").textContent = counts.visited;
+            document.getElementById("upcoming-destination-count").textContent = counts.upcoming;
+            document.getElementById("dream-destination-count").textContent = counts.dream;
+            document.getElementById("visited-group-count").textContent = counts.visited;
+            document.getElementById("upcoming-group-count").textContent = counts.upcoming;
+            document.getElementById("dream-group-count").textContent = counts.dream;
+        }
+
+        function createDestinationItem(destination, index) {
+            const item = document.createElement("div");
+            item.className = "destination-item";
+
+            const name = document.createElement("span");
+            name.className = "destination-name";
+            name.textContent = destination.name;
+
+            const select = document.createElement("select");
+            select.className = "destination-status";
+            select.dataset.destinationIndex = index;
+            select.setAttribute("aria-label", `Status for ${destination.name}`);
+            VALID_STATUSES.forEach(status => {
+                const option = document.createElement("option");
+                option.value = status;
+                option.textContent = STATUS_LABELS[status];
+                option.selected = destination.status === status;
+                select.append(option);
+            });
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "remove-button";
+            remove.dataset.removeIndex = index;
+            remove.setAttribute("aria-label", `Remove ${destination.name}`);
+            remove.textContent = "×";
+
+            item.append(name, select, remove);
+            return item;
+        }
+
+        function renderDestinations() {
+            const groupElements = {
+                visited: document.getElementById("visited-destinations"),
+                upcoming: document.getElementById("upcoming-destinations"),
+                dream: document.getElementById("dream-destinations")
+            };
+            Object.values(groupElements).forEach(group => group.replaceChildren());
+            const groupCounts = { visited: 0, upcoming: 0, dream: 0 };
+
+            progress.destinations.forEach((destination, index) => {
+                groupCounts[destination.status] += 1;
+                groupElements[destination.status].append(createDestinationItem(destination, index));
+            });
+
+            Object.entries(groupElements).forEach(([status, group]) => {
+                if (groupCounts[status] === 0) {
+                    const empty = document.createElement("p");
+                    empty.className = "empty-message";
+                    empty.textContent = "No destinations here yet.";
+                    group.append(empty);
+                }
+            });
+
+            renderDestinationCounts();
+        }
+
+        function renderAchievements() {
+            const grid = document.getElementById("achievement-grid");
+            const visitedStates = progress.visitedStates.length;
+            const globalCount = progress.destinations.filter(destination => destination.status === "visited").length;
+            const fragment = document.createDocumentFragment();
+
+            ACHIEVEMENTS.forEach(achievement => {
+                const unlocked = achievement.unlocked(visitedStates, globalCount);
+                const card = document.createElement("article");
+                card.className = `achievement-card${unlocked ? " is-unlocked" : ""}`;
+
+                const icon = document.createElement("span");
+                icon.className = "achievement-icon";
+                icon.setAttribute("aria-hidden", "true");
+                icon.textContent = achievement.icon;
+
+                const title = document.createElement("h3");
+                title.textContent = achievement.title;
+
+                const detail = document.createElement("p");
+                detail.textContent = achievement.detail;
+
+                const status = document.createElement("span");
+                status.className = "achievement-status";
+                status.textContent = unlocked ? "Unlocked" : "Locked";
+
+                card.append(icon, title, detail, status);
+                fragment.append(card);
+            });
+            grid.replaceChildren(fragment);
+        }
+
+        function renderAll() {
+            createStateButtons();
+            renderStateSummary();
+            renderDestinations();
+            renderAchievements();
+        }
+
+        stateGrid.addEventListener("click", event => {
+            const button = event.target.closest("button[data-state]");
+            if (!button) {
+                return;
+            }
+
+            const stateName = button.dataset.state;
+            if (progress.visitedStates.includes(stateName)) {
+                progress.visitedStates = progress.visitedStates.filter(name => name !== stateName);
+                button.classList.remove("is-visited");
+                button.setAttribute("aria-pressed", "false");
+                button.querySelector(".state-indicator").textContent = "+";
+                saveProgress(`${stateName} marked unvisited.`);
+            } else {
+                progress.visitedStates.push(stateName);
+                button.classList.add("is-visited");
+                button.setAttribute("aria-pressed", "true");
+                button.querySelector(".state-indicator").textContent = "✓";
+                saveProgress(`${stateName} marked visited.`);
+            }
+
+            renderStateSummary();
+            renderAchievements();
+            button.focus();
+        });
+
+        destinationForm.addEventListener("submit", event => {
+            event.preventDefault();
+            const name = destinationInput.value.trim();
+            if (!name) {
+                destinationInput.focus();
+                return;
+            }
+
+            const duplicate = progress.destinations.some(destination =>
+                destination.name.toLocaleLowerCase() === name.toLocaleLowerCase()
+            );
+            if (duplicate) {
+                announce(`${name} is already in your destinations.`);
+                destinationInput.focus();
+                return;
+            }
+
+            progress.destinations.push({
+                name: name.slice(0, 80),
+                status: document.getElementById("destination-status").value
+            });
+            saveProgress(`${name} added to your passport.`);
+            renderDestinations();
+            renderAchievements();
+            destinationForm.reset();
+            destinationInput.focus();
+        });
+
+        destinationGroups.addEventListener("change", event => {
+            const select = event.target.closest("select[data-destination-index]");
+            if (!select) {
+                return;
+            }
+
+            const index = Number(select.dataset.destinationIndex);
+            const destination = progress.destinations[index];
+            if (!destination || !VALID_STATUSES.includes(select.value)) {
+                return;
+            }
+
+            destination.status = select.value;
+            saveProgress(`${destination.name}'s status updated.`);
+            renderDestinations();
+            renderAchievements();
+            const updatedSelect = destinationGroups.querySelector(
+                `select[data-destination-index="${index}"]`
+            );
+            if (updatedSelect) {
+                updatedSelect.focus();
+            }
+        });
+
+        destinationGroups.addEventListener("click", event => {
+            const button = event.target.closest("button[data-remove-index]");
+            if (!button) {
+                return;
+            }
+
+            const index = Number(button.dataset.removeIndex);
+            const destination = progress.destinations[index];
+            if (!destination) {
+                return;
+            }
+
+            const removedName = destination.name;
+            progress.destinations.splice(index, 1);
+            saveProgress(`${removedName} removed from your passport.`);
+            renderDestinations();
+            renderAchievements();
+            destinationInput.focus();
+        });
+
+        function chooseAdventure() {
+            const category = document.getElementById("surprise-category").value;
+            const visitedStates = new Set(progress.visitedStates);
+            const eligible = [];
+
+            if (category === "state" || category === "either") {
+                STATES.filter(stateName => !visitedStates.has(stateName)).forEach(name => {
+                    eligible.push({ name, type: "Unvisited US state" });
+                });
+            }
+
+            if (category === "dream" || category === "either") {
+                progress.destinations
+                    .filter(destination => destination.status === "dream" && destination.status !== "visited")
+                    .forEach(destination => {
+                        eligible.push({ name: destination.name, type: "International dream destination" });
+                    });
+            }
+
+            const result = document.getElementById("surprise-result");
+            result.replaceChildren();
+            if (eligible.length === 0) {
+                const title = document.createElement("strong");
+                title.textContent = "No destinations available in this category.";
+                const detail = document.createElement("p");
+                detail.textContent = "Add a dream destination or change your selection to keep exploring.";
+                result.append(title, detail);
+                return;
+            }
+
+            const selected = eligible[Math.floor(Math.random() * eligible.length)];
+            const title = document.createElement("strong");
+            title.textContent = selected.name;
+            const detail = document.createElement("p");
+            detail.textContent = `Your surprise ${selected.type.toLocaleLowerCase()}!`;
+            result.append(title, detail);
+        }
+
+        document.getElementById("surprise-button").addEventListener("click", chooseAdventure);
+
+        document.getElementById("restore-button").addEventListener("click", () => {
+            const confirmed = window.confirm("Restore Alisa's original travel progress? Your current changes will be replaced.");
+            if (!confirmed) {
+                return;
+            }
+            progress = originalProgress();
+            saveProgress("Alisa's original travel progress has been restored.");
+            renderAll();
+        });
+
+        document.getElementById("fresh-button").addEventListener("click", () => {
+            const confirmed = window.confirm("Start a fresh personal tracker? This clears all saved states and destinations.");
+            if (!confirmed) {
+                return;
+            }
+            progress = { visitedStates: [], destinations: [] };
+            saveProgress("A fresh travel passport is ready.");
+            renderAll();
+        });
+
+        progress = loadProgress();
+        renderAll();
+        if (storageNotice) {
+            announce(storageNotice);
+        }
+    </script>
+</body>
+</html>
